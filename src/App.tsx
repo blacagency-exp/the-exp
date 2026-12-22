@@ -24,6 +24,12 @@ import { CheckoutPage } from "./pages/CheckoutPage"
 import { AllProductsPage } from "./pages/AllProductsPage"
 import { ShopSuccessPage } from "./pages/ShopSuccessPage"
 import { PlateauUnitedPage } from "./pages/PlateauUnitedPage"
+import { TourismPage } from "./pages/TourismPage"
+import { TourismPackagePage } from "./pages/TourismPackagePage"
+import { TourismBookingPage } from "./pages/TourismBookingPage"
+import { TourismSuccessPage } from "./pages/TourismSuccessPage"
+import { TourismAdminPage } from "./pages/TourismAdminPage"
+import { TourismAdminRequestPage } from "./pages/TourismAdminRequestPage"
 
 import { ShopProvider } from "./context/ShopContext"
 
@@ -68,6 +74,14 @@ function App() {
           <Route path="/cart" element={<CartPage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/shop/checkout/success" element={<ShopSuccessPage />} />
+
+          {/* Tourism & Travel: live but deliberately not linked from the navbar yet */}
+          <Route path="/tourism" element={<TourismPage />} />
+          <Route path="/tourism/packages/:slug" element={<TourismPackagePage />} />
+          <Route path="/tourism/book" element={<TourismBookingPage />} />
+          <Route path="/tourism/request-received" element={<TourismSuccessPage />} />
+          <Route path="/admin/tourism" element={<TourismAdminPage />} />
+          <Route path="/admin/tourism/requests/:id" element={<TourismAdminRequestPage />} />
         </Routes>
       </Router>
     </ShopProvider>
