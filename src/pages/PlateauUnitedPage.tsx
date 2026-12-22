@@ -1,6 +1,23 @@
 import { useState, useEffect } from "react"
 import { BaseLayout } from "../Components/layout/BaseLayout"
 import { Newsletter } from "@/Components/Shop/newsletter"
+import { JerseyRack } from "@/Components/PlateauUnited/JerseyRack"
+import hoodieFront from "@/assets/plateau-united/hoodie-front.png"
+import hoodieSide from "@/assets/plateau-united/hoodie-side.png"
+import homeKitFront from "@/assets/plateau-united/home-kit-front.webp"
+import homeKitSide from "@/assets/plateau-united/home-kit-side.webp"
+import awayKitFront from "@/assets/plateau-united/away-kit-front.webp"
+import awayKitSide from "@/assets/plateau-united/away-kit-side.webp"
+import alternateKitFront from "@/assets/plateau-united/alternate-kit-front.webp"
+import alternateKitSide from "@/assets/plateau-united/alternate-kit-side.webp"
+import fwaveiFront from "@/assets/plateau-united/fwavei-kit-front.webp"
+import fwaveiSide from "@/assets/plateau-united/fwavei-kit-side.webp"
+import farinGadaFront from "@/assets/plateau-united/farin-gada-kit-front.webp"
+import farinGadaSide from "@/assets/plateau-united/farin-gada-kit-side.webp"
+import terminusFront from "@/assets/plateau-united/terminus-kit-front.webp"
+import terminusSide from "@/assets/plateau-united/terminus-kit-side.webp"
+import tracksuitFront from "@/assets/plateau-united/tracksuit-front.webp"
+import tracksuitSide from "@/assets/plateau-united/tracksuit-side.webp"
 import axios from "axios"
 import { API_URL } from "@/config/api"
 
@@ -17,6 +34,10 @@ interface Product {
   textColor: string
   description: string
   image?: string
+  imageFront?: string // transparent garment cut-out (front), used by the rack
+  imageBack?: string // transparent garment cut-out (back)
+  imageSide?: string // side-profile cut-out, same scale as imageFront; shown while resting on the rack
+  sideHookX?: number // hook position across imageSide, 0-1
   outOfStock?: boolean
 }
 
@@ -52,6 +73,9 @@ interface BankTransferDetails {
 const PRODUCTS: Product[] = [
   {
     id: "home-kit",
+    imageFront: homeKitFront,
+    imageSide: homeKitSide,
+    sideHookX: 0.52,
     name: "Home Kit",
     category: "kits",
     price: 15000,
@@ -63,6 +87,9 @@ const PRODUCTS: Product[] = [
   },
   {
     id: "away-kit",
+    imageFront: awayKitFront,
+    imageSide: awayKitSide,
+    sideHookX: 0.52,
     name: "Away Kit",
     category: "kits",
     price: 15000,
@@ -74,6 +101,9 @@ const PRODUCTS: Product[] = [
   },
   {
     id: "alternate-kit",
+    imageFront: alternateKitFront,
+    imageSide: alternateKitSide,
+    sideHookX: 0.52,
     name: "Alternate Kit",
     category: "kits",
     price: 15000,
@@ -85,6 +115,9 @@ const PRODUCTS: Product[] = [
   },
   {
     id: "training-kit-1",
+    imageFront: fwaveiFront,
+    imageSide: fwaveiSide,
+    sideHookX: 0.45,
     name: "Fwavei",
     category: "training",
     price: 30000,
@@ -96,6 +129,9 @@ const PRODUCTS: Product[] = [
   },
   {
     id: "training-kit-2",
+    imageFront: farinGadaFront,
+    imageSide: farinGadaSide,
+    sideHookX: 0.55,
     name: "Farin Gada",
     category: "training",
     price: 30000,
@@ -107,6 +143,9 @@ const PRODUCTS: Product[] = [
   },
   {
     id: "training-kit-3",
+    imageFront: terminusFront,
+    imageSide: terminusSide,
+    sideHookX: 0.52,
     name: "Terminus",
     category: "training",
     price: 30000,
@@ -118,6 +157,9 @@ const PRODUCTS: Product[] = [
   },
   {
     id: "hoodie",
+    imageFront: hoodieFront,
+    imageSide: hoodieSide,
+    sideHookX: 0.41,
     name: "Hoodie",
     category: "hoodies",
     price: 35000,
@@ -129,6 +171,9 @@ const PRODUCTS: Product[] = [
   },
   {
     id: "tracksuit",
+    imageFront: tracksuitFront,
+    imageSide: tracksuitSide,
+    sideHookX: 0.5,
     name: "Tracksuit",
     category: "tracksuits",
     price: 35000,
@@ -1601,67 +1646,14 @@ export function PlateauUnitedPage() {
           </div>
         </section>
 
-        {/* Product grid */}
-        <section className="px-4 md:px-8 lg:px-14 pb-16 md:pb-20">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-gray-100">
-            {filtered.map((product) => (
-              <div key={product.id} className="bg-white group">
-                <div
-                  className="relative overflow-hidden cursor-pointer"
-                  style={{ backgroundColor: product.bgColor, aspectRatio: "3/4" }}
-                  onClick={() => setSelectedProduct(product)}
-                >
-                  {product.promoPrice && (
-                    <span className="absolute top-4 left-4 z-10 bg-[#F7D000] text-[#111] text-[10px] font-black tracking-widest uppercase px-2.5 py-1">
-                      Save ₦5,000
-                    </span>
-                  )}
-                  {product.image ? (
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                      className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <svg width="120" height="120" viewBox="0 0 80 80" fill="none"
-                        className="transition-transform duration-500 group-hover:scale-110">
-                        <path
-                          d="M20 12 L10 28 L22 30 L22 68 L58 68 L58 30 L70 28 L60 12 L50 18 C50 18 46 22 40 22 C34 22 30 18 30 18 Z"
-                          fill={product.textColor} opacity="0.7" strokeLinejoin="round"
-                        />
-                      </svg>
-                    </div>
-                  )}
-                </div>
-
-                <div className="px-4 py-4 md:px-5 md:py-5 border-t border-gray-100">
-                  <div className="flex items-start justify-between mb-3 md:mb-4 gap-2">
-                    <div className="min-w-0">
-                      <p className="text-base md:text-[22px] text-[#111] truncate">{product.name}</p>
-                      <p className="text-[10px] text-gray-400 tracking-widest uppercase mt-0.5">Plateau United FC</p>
-                    </div>
-                    <div className="text-right shrink-0">
-                      {product.promoPrice ? (
-                        <>
-                          <p className="text-base md:text-xl text-[#1A6B2C]">{formatNGN(product.promoPrice)}</p>
-                          <p className="text-xs text-gray-400 line-through">{formatNGN(product.price)}</p>
-                        </>
-                      ) : (
-                        <p className="text-base md:text-xl text-[#111]">{formatNGN(product.price)}</p>
-                      )}
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => setAddToCartProduct(product)}
-                    className="w-full border border-[#1A6B2C] py-3 text-[10px] md:text-xs tracking-wide md:tracking-widest uppercase text-[#1A6B2C] hover:bg-[#1A6B2C] hover:text-white transition-colors"
-                  >
-                    Add to Cart
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
+        {/* Jersey rack */}
+        <section className="pb-0">
+          <JerseyRack
+            products={filtered}
+            unitPrice={computeUnitPrice}
+            onAddToCart={setAddToCartProduct}
+            onBuyNow={setSelectedProduct}
+          />
         </section>
 
         {/* ── Delivery Info ─────────────────────────────── */}
