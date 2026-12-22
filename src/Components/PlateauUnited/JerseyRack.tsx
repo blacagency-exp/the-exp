@@ -128,6 +128,72 @@ function useMediaQuery(query: string) {
   return matches
 }
 
+// Focus-view garment: the front view turns to the side profile while the pointer rests on it (or when "Side" is picked,
+// which is the route on touch screens). Same turn as the rack, so the hanger hook stays put as the piece swings round.
+function TurningGarment({
+  name,
+  front,
+  side,
+  sideHookX = 0.5,
+  forceSide,
+  direction,
+}: {
+  name: string
+  front: string
+  side: string
+  sideHookX?: number
+  forceSide: boolean
+  direction: number
+}) {
+  const reduceMotion = useReducedMotion()
+  const [hovered, setHovered] = useState(false)
+  const turned = hovered || forceSide
+  const spring = reduceMotion ? { duration: 0 } : { type: "spring" as const, stiffness: 170, damping: 17 }
+  const fade = { duration: reduceMotion ? 0 : 0.2 }
+
+  return (
+    <motion.div
+      initial={{ rotate: -3 * direction }}
+      animate={{ rotate: 0 }}
+      transition={{ type: "spring", stiffness: 120, damping: 7 }}
+      style={{ transformOrigin: "top center" }}
+      onPointerEnter={e => e.pointerType === "mouse" && setHovered(true)}
+      onPointerLeave={e => e.pointerType === "mouse" && setHovered(false)}
+      className="relative w-full"
+    >
+      <motion.img
+        src={front}
+        alt={name}
+        draggable={false}
+        style={{ transformPerspective: 900, transformOrigin: "50% 0%" }}
+        animate={{ rotateY: turned ? 90 : 0, opacity: turned ? 0 : 1 }}
+        transition={{ rotateY: spring, opacity: fade }}
+        className="block w-full h-auto drop-shadow-[0_24px_18px_rgba(0,0,0,0.3)]"
+      />
+      <motion.img
+        src={side}
+        alt=""
+        draggable={false}
+        style={{
+          position: "absolute",
+          top: 0,
+          left: "50%",
+          x: `-${sideHookX * 100}%`,
+          height: "100%",
+          width: "auto",
+          maxWidth: "none",
+          transformPerspective: 900,
+          transformOrigin: `${sideHookX * 100}% 0%`,
+          pointerEvents: "none",
+        }}
+        animate={{ rotateY: turned ? 0 : -90, opacity: turned ? 1 : 0 }}
+        transition={{ rotateY: spring, opacity: fade }}
+        className="drop-shadow-[0_24px_18px_rgba(0,0,0,0.3)]"
+      />
+    </motion.div>
+  )
+}
+
 export function JerseyRack<P extends RackProduct>({ products, unitPrice, onAddToCart, onBuyNow }: JerseyRackProps<P>) {
   const [activeId, setActiveId] = useState<string | null>(null) // piece currently turned to face front
   const pointerType = useRef("mouse")
@@ -138,7 +204,7 @@ export function JerseyRack<P extends RackProduct>({ products, unitPrice, onAddTo
   const [focusedId, setFocusedId] = useState<string | null>(null)
   const [direction, setDirection] = useState(1)
   const [grade, setGrade] = useState("Fan grade")
-  const [view, setView] = useState<"front" | "back" | "model">("front")
+  const [view, setView] = useState<"front" | "back" | "side" | "model">("front")
 
   const focusedIndex = focusedId ? products.findIndex(p => p.id === focusedId) : -1
   const focused = focusedIndex >= 0 ? products[focusedIndex] : null
@@ -203,8 +269,9 @@ export function JerseyRack<P extends RackProduct>({ products, unitPrice, onAddTo
 
   const isKit = (p: P) => p.category === "kits"
 
-  const viewOptions: { v: "front" | "back" | "model"; label: string }[] = [{ v: "front", label: "Front" }]
+  const viewOptions: { v: "front" | "back" | "side" | "model"; label: string }[] = [{ v: "front", label: "Front" }]
   if (focused?.imageBack) viewOptions.push({ v: "back", label: "Back" })
+  if (focused?.imageFront && focused?.imageSide) viewOptions.push({ v: "side", label: "Side" })
   if (focused?.image) viewOptions.push({ v: "model", label: "On model" })
 
   return (
@@ -456,7 +523,17 @@ export function JerseyRack<P extends RackProduct>({ products, unitPrice, onAddTo
                   >
                     <div className="relative flex items-start justify-center">
                       <div className="w-[min(64vw,400px,33vh)]">
-                        {focused.imageFront && view !== "model" ? (
+                        {focused.imageFront && focused.imageSide && (view === "front" || view === "side") ? (
+                          <TurningGarment
+                            key={focused.id}
+                            name={focused.name}
+                            front={focused.imageFront}
+                            side={focused.imageSide}
+                            sideHookX={focused.sideHookX}
+                            forceSide={view === "side"}
+                            direction={direction}
+                          />
+                        ) : focused.imageFront && view !== "model" ? (
                           <motion.img
                             key={view}
                             src={view === "back" && focused.imageBack ? focused.imageBack : focused.imageFront}
